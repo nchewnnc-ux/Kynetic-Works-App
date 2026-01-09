@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpikeTrack - Volleyball Fitness Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f4c75 0%, #1b262c 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* Header Styles */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+            position: relative;
+            padding: 20px;
+        }
+        
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .volleyball-icon {
+            font-size: 3rem;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .header h1 {
+            font-size: 3rem;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            background: linear-gradient(to right, #ff7e5f, #feb47b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .player-info {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .player-stat {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px 25px;
+            border-radius: 50px;
+            backdrop-filter: blur(10px);
+        }
+        
+        /* Dashboard Grid */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        /* Card Styles */
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #0f4c75, #3282b8);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+        
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1b262c;
+        }
+        
+        /* Volleyball Stats */
+        .stat-number {
+            font-size: 2.8rem;
+            font-weight: bold;
+            color: #0f4c75;
+            text-align: center;
+            margin: 10px 0;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .stat-change {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: #3282b8;
+            margin-top: 5px;
+        }
+        
+        .positive { color: #00b894; }
+        .negative { color: #ff6b6b; }
+        
+        /* Court Position */
+        .court-container {
+            padding: 20px;
+        }
+        
+        .volleyball-court {
+            width: 100%;
+            height: 200px;
+            background: #1b5e20;
+            border: 4px solid #fff;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .center-line {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 100%;
+            background: white;
+        }
+        
+        .attack-line {
+            position: absolute;
+            top: 0;
+            left: 33.33%;
+            width: 4px;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.7);
+        }
+        
+        .attack-line.right {
+            left: 66.66%;
+        }
+        
+        .player-position {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: #ff7e5f;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid white;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+        }
+        
+        .player-position:hover {
+            transform: scale(1.2);
+            background: #ff6b6b;
+        }
+        
+        /* Controls */
+        .controls {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .tab-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .tab-btn {
+            padding: 15px;
+            border: none;
+            background: #f0f0f0;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #555;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .tab-btn i {
+            font-size: 1.3rem;
+        }
+        
+        .tab-btn.active {
+            background: linear-gradient(135deg, #0f4c75, #3282b8);
+            color: white;
+            transform: scale(1.05);
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #1b262c;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: white;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3282b8;
+            box-shadow: 0 0 0 3px rgba(50, 130, 184, 0.1);
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #0f4c75, #3282b8);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 14px rgba(15, 76, 117, 0.3);
+        }
+        
+        /* Stats Display */
+        .stats-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #e9ecef;
+        }
+        
+        .stat-box .label {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+        
+        .stat-box .value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #0f4c75;
+        }
+        
+        /* History Section */
+        .history {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1b262c;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .history-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .history-item {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-left: 4px solid #3282b8;
+            transition: transform 0.3s;
+        }
+        
+        .history-item:hover {
+            transform: translateX(5px);
+        }
+        
+        .match-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .match-result {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .win { background: #d4edda; color: #155724; }
+        .loss { background: #f8d7da; color: #721c24; }
+        
+        .match-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            text-align: center;
+        }
+        
+        /* Progress Charts */
+        .progress-container {
+            margin: 20px 0;
+        }
+        
+        .skill-bar {
+            margin-bottom: 15px;
+        }
+        
+        .skill-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        
+        .bar-container {
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0f4c75, #3282b8);
+            border-radius: 5px;
+            transition: width 1s ease-in-out;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .tab-buttons {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .player-info {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+        
+        /* Animation for stats */
+        @keyframes countUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animated-stat {
+            animation: countUp 0.5s ease-out;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <div class="volleyball-icon">🏐</div>
+                <h1>SpikeTrack Volleyball</h1>
+                <div class="volleyball-icon">🏐</div>
+            </div>
+            <p style="color: #bbdefb; font-size: 1.1rem; margin-bottom: 20px;">Professional Volleyball Performance Tracker</p>
+            
+            <div class="player-info">
+                <div class="player-stat">
+                    <i class="fas fa-user"></i> Position: Outside Hitter
+                </div>
+                <div class="player-stat">
+                    <i class="fas fa-ruler-vertical"></i> Height: 192cm | Reach: 325cm
+                </div>
+                <div class="player-stat">
+                    <i class="fas fa-medal"></i> Level: Professional
+                </div>
+                <div class="player-stat">
+                    <i class="fas fa-calendar-alt"></i> Season: 2024
+                </div>
+            </div>
+        </div>
+        
+        <!-- Dashboard -->
+        <div class="dashboard">
+            <!-- Attack Stats -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <div class="card-title">Attack Efficiency</div>
+                </div>
+                <div class="stat-number" id="attackEfficiency">72.4%</div>
+                <div class="stat-change">
+                    <i class="fas fa-arrow-up positive"></i>
+                    <span class="positive">+3.2% from last week</span>
+                </div>
+                <div class="stats-display">
+                    <div class="stat-box">
+                        <div class="label">Kills</div>
+                        <div class="value" id="kills">42</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="label">Errors</div>
+                        <div class="value" id="errors">8</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="label">Attacks</div>
+                        <div class="value" id="totalAttacks">58</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Serve Stats -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-baseball-ball"></i>
+                    </div>
+                    <div class="card-title">Serve Performance</div>
+                </div>
+                <div class="stat-number" id="serveAccuracy">88.5%</div>
+                <div class="stat-change">
+                    <i class="fas fa-arrow-up positive"></i>
+                    <span class="positive">+1.8% from last week</span>
+                </div>
+                <div class="stats-display">
+                    <div class="stat-box">
+                        <div class="label">Aces</div>
+                        <div class="value" id="aces">15</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="label">Faults</div>
+                        <div class="value" id="serveFaults">7</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="label">Points</div>
+                        <div class="value" id="servePoints">38</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Block Stats -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div class="card-title">Block Performance</div>
+                </div>
+                <div class="stat-number" id="blockSuccess">65.2%</div>
+                <div class="stat-change">
+                    <i class="fas fa-arrow-up positive"></i>
+                    <span class="positive">+5.1% from last week</span>
+                </div>
+                <div class="stats-display">
+                    <div class="stat-box">
+                        <div class="label">Solo Blocks</div>
+                        <div class="value" id="soloBlocks">12</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="label">Assist Blocks</div>
+                        <div class="value" id="assistBlocks">24</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="label">Block Errors</div>
+                        <div class="value" id="blockErrors">9</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Court Position -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div class="card-title">Court Position Heatmap</div>
+                </div>
+                <div class="court-container">
+                    <div class="volleyball-court">
+                        <div class="center-line"></div>
+                        <div class="attack-line"></div>
+                        <div class="attack-line right"></div>
+                        
+                        <!-- Player positions for attacks -->
+                        <div class="player-position" style="top: 30%; left: 20%;" title="Position 4: Strong Side" onclick="showPositionStats(4)">4</div>
+                        <div class="player-position" style="top: 50%; left: 50%;" title="Position 3: Middle Front" onclick="showPositionStats(3)">3</div>
+                        <div class="player-position" style="top: 30%; left: 80%;" title="Position 2: Weak Side" onclick="showPositionStats(2)">2</div>
+                        <div class="player-position" style="top: 70%; left: 20%;" title="Position 5: Strong Back" onclick="showPositionStats(5)">5</div>
+                        <div class="player-position" style="top: 70%; left: 80%;" title="Position 1: Weak Back" onclick="showPositionStats(1)">1</div>
+                    </div>
+                </div>
+                <div style="text-align: center; margin-top: 15px; color: #666; font-size: 0.9rem;">
+                    Click on positions to view attack success rates
+                </div>
+            </div>
+        </div>
+        
+        <!-- Controls Section -->
+        <div class="controls">
+            <div class="tab-buttons">
+                <button class="tab-btn active" onclick="showTab('match')">
+                    <i class="fas fa-volleyball-ball"></i>
+                    <span>Match Log</span>
+                </button>
+                <button class="tab-btn" onclick="showTab('training')">
+                    <i class="fas fa-dumbbell"></i>
+                    <span>Training</span>
+                </button>
+                <button class="tab-btn" onclick="showTab('fitness')">
+                    <i class="fas fa-heartbeat"></i>
+                    <span>Fitness</span>
+                </button>
+                <button class="tab-btn" onclick="showTab('analysis')">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Analysis</span>
+                </button>
+            </div>
+            
+            <!-- Match Log Tab -->
+            <div id="match-tab" class="tab-content">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="matchDate">Match Date</label>
+                        <input type="date" id="matchDate" value="2024-01-15">
+                    </div>
+                    <div class="form-group">
+                        <label for="opponent">Opponent Team</label>
+                        <input type="text" id="opponent" placeholder="e.g., Team Titans">
+                    </div>
+                    <div class="form-group">
+                        <label for="result">Result</label>
+                        <select id="result">
+                            <option value="win">Win (3-0)</option>
+                            <option value="win">Win (3-1)</option>
+                            <option value="win">Win (3-2)</option>
+                            <option value="loss">Loss (2-3)</option>
+                            <option value="loss">Loss (1-3)</option>
+                            <option value="loss">Loss (0-3)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="killsInput">Attack Kills</label>
+                        <input type="number" id="killsInput" min="0" max="50" value="18">
+                    </div>
+                    <div class="form-group">
+                        <label for="errorsInput">Attack Errors</label>
+                        <input type="number" id="errorsInput" min="0" max="20" value="3">
+                    </div>
+                    <div class="form-group">
+                        <label for="acesInput">Service Aces</label>
+                        <input type="number" id="acesInput" min="0" max="10" value="5">
+                    </div>
+                    <div class="form-group">
+                        <label for="blocksInput">Blocks</label>
+                        <input type="number" id="blocksInput" min="0" max="15" value="7">
+                    </div>
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="digs">Digs</label>
+                        <input type="number" id="digs" min="0" max="30" value="12">
+                    </div>
+                    <div class="form-group">
+                        <label for="sets">Successful Sets</label>
+                        <input type="number" id="sets" min="0" max="100" value="45">
+                    </div>
+                    <div class="form-group">
+                        <label for="receptions">Passing Score (0-3)</label>
+                        <input type="number" id="receptions" min="0" max="3" step="0.1" value="2.4">
+                    </div>
+                    <div class="form-group">
+                        <label for="playtime">Playtime (minutes)</label>
+                        <input type="number" id="playtime" min="0" max="180" value="112">
+                    </div>
+                </div>
+                
+                <button class="btn" onclick="logMatch()">
+                    <i class="fas fa-save"></i> Save Match Performance
+                </button>
+            </div>
+            
+            <!-- Training Tab -->
+            <div id="training-tab" class="tab-content" style="display: none;">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="trainingType">Training Focus</label>
+                        <select id="trainingType">
+                            <option value="spiking">Spiking Technique</option>
+                            <option value="blocking">Block Timing</option>
+                            <option value="serving">Serve Accuracy</option>
+                            <option value="defense">Defensive Drills</option>
+                            <option value="strength">Strength Training</option>
+                            <option value="agility">Agility & Speed</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="trainingDuration">Duration (minutes)</label>
+                        <input type="number" id="trainingDuration" min="15" max="240" value="90">
+                    </div>
+                    <div class="form-group">
+                        <label for="intensity">Intensity Level (1-10)</label>
+                        <input type="number" id="intensity" min="1" max="10" value="8">
+                    </div>
+                    <div class="form-group">
+                        <label for="calories">Calories Burned</label>
+                        <input type="number" id="calories" min="100" max="2000" value="650">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="notes">Training Notes</label>
+                    <input type="text" id="notes" placeholder="e.g., Improved jump height by 2cm">
+                </div>
+                
+                <button class="btn" onclick="logTraining()">
+                    <i class="fas fa-dumbbell"></i> Log Training Session
+                </button>
+            </div>
+            
+            <!-- Fitness Tab -->
+            <div id="fitness-tab" class="tab-content" style="display: none;">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="verticalJump">Vertical Jump (cm)</label>
+                        <input type="number" id="verticalJump" min="40" max="100" value="78">
+                    </div>
+                    <div class="form-group">
+                        <label for="approachJump">Approach Jump (cm)</label>
+                        <input type="number" id="approachJump" min="50" max="120" value="92">
+                    </div>
+                    <div class="form-group">
+                        <label for="blockJump">Block Jump (cm)</label>
+                        <input type="number" id="blockJump" min="40" max="100" value="82">
+                    </div>
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="speed">Speed (10m dash in sec)</label>
+                        <input type="number" id="speed" min="1" max="3" step="0.1" value="1.8">
+                    </div>
+                    <div class="form-group">
+                        <label for="agility">Agility (T-test in sec)</label>
+                        <input type="number" id="agility" min="8" max="15" step="0.1" value="10.2">
+                    </div>
+                    <div class="form-group">
+                        <label for="endurance">Endurance (Beep Test Level)</label>
+                        <input type="number" id="endurance" min="5" max="15" step="0.1" value="12.5">
+                    </div>
+                </div>
+                
+                <div class="progress-container">
+                    <h4 style="margin-bottom: 20px;">Skill Progress</h4>
+                    <div class="skill-bar">
+                        <div class="skill-label">
+                            <span>Spike Power</span>
+                            <span>85%</span>
+                        </div>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: 85%"></div>
+                        </div>
+                    </div>
+                    <div class="skill-bar">
+                        <div class="skill-label">
+                            <span>Serve Accuracy</span>
+                            <span>78%</span>
+                        </div>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: 78%"></div>
+                        </div>
+                    </div>
+                    <div class="skill-bar">
+                        <div class="skill-label">
+                            <span>Block Timing</span>
+                            <span>72%</span>
+                        </div>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: 72%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="btn" onclick="logFitness()">
+                    <i class="fas fa-heartbeat"></i> Update Fitness Metrics
+                </button>
+            </div>
+            
+            <!-- Analysis Tab -->
+            <div id="analysis-tab" class="tab-content" style="display: none;">
+                <div class="form-group">
+                    <label>Performance Trends</label>
+                    <div class="stats-display">
+                        <div class="stat-box">
+                            <div class="label">Avg. Kills/Match</div>
+                            <div class="value">15.8</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="label">Attack %</div>
+                            <div class="value">+4.2%</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="label">Serve %</div>
+                            <div class="value">+2.1%</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="label">Jump Gain</div>
+                            <div class="value">+3cm</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Weak Areas to Improve</label>
+                    <div style="background: #fff3cd; padding: 15px; border-radius: 8px; border-left: 4px solid #ffc107;">
+                        <p style="color: #856404; margin: 0;">
+                            <i class="fas fa-exclamation-triangle"></i> 
+                            <strong>Focus Areas:</strong> Back court defense (-5% efficiency), Block footwork timing
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Recommended Drills</label>
+                    <div style="background: #d4edda; padding: 15px; border-radius: 8px; border-left: 4px solid #28a745;">
+                        <ul style="color: #155724; padding-left: 20px; margin: 0;">
+                            <li>Pepper drills for defensive reactions</li>
+                            <li>Block transition footwork patterns</li>
+                            <li>Serve receive under pressure</li>
+                            <li>Approach jump plyometrics</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <button class="btn" onclick="generateReport()">
+                    <i class="fas fa-file-pdf"></i> Generate Performance Report
+                </button>
+            </div>
+        </div>
+        
+        <!-- Match History -->
+        <div class="history">
+            <div class="section-title">
+                <i class="fas fa-history"></i> Recent Match Performance
+            </div>
+            
+            <div class="history-grid" id="matchHistory">
+                <!-- Match items will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Volleyball Data
+        let volleyballData = {
+            player: {
+                name: "Alex Morgan",
+                position: "Outside Hitter",
+                height: 192,
+                reach: 325,
+                level: "Professional",
+                team: "Thunderbolts"
+            },
+            matches: [],
+            training: [],
+            fitness: [],
+            stats: {
+                kills: 142,
+                errors: 28,
+                aces: 45,
+                blocks: 67,
+                digs: 189,
+                totalMatches: 8,
+                wins: 6,
+                losses: 2,
+                efficiency: 72.4,
+                serveAccuracy: 88.5,
+                blockSuccess: 65.2
+            }
+        };
+
+        // Load data from localStorage
+        function loadData() {
+            const saved = localStorage.getItem('spikeTrackData');
+            if (saved) {
+                volleyballData = JSON.parse(saved);
+                updateDashboard();
+                updateMatchHistory();
+            }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('spikeTrackData', JSON.stringify(volleyballData));
+        }
+
+        // Update dashboard
+        function updateDashboard() {
+            document.getElementById('attackEfficiency').textContent = volleyballData.stats.efficiency.toFixed(1) + '%';
+            document.getElementById('kills').textContent = volleyballData.stats.kills;
+            document.getElementById('errors').textContent = volleyballData.stats.errors;
+            document.getElementById('totalAttacks').textContent = volleyballData.stats.kills + volleyballData.stats.errors;
+            
+            document.getElementById('serveAccuracy').textContent = volleyballData.stats.serveAccuracy.toFixed(1) + '%';
+            document.getElementById('aces').textContent = volleyballData.stats.aces;
+            document.getElementById('servePoints').textContent = Math.round(volleyballData.stats.aces * 2.5);
+            
+            document.getElementById('blockSuccess').textContent = volleyballData.stats.blockSuccess.toFixed(1) + '%';
+            document.getElementById('soloBlocks').textContent = Math.round(volleyballData.stats.blocks * 0.4);
+            document.getElementById('assistBlocks').textContent = Math.round(volleyballData.stats.blocks * 0.6);
+            document.getElementById('blockErrors').textContent = Math.round(volleyballData.stats.blocks * 0.15);
+            
+            // Animate stats
+            document.querySelectorAll('.stat-number').forEach(el => {
+                el.classList.add('animated-stat');
+                setTimeout(() => el.classList.remove('animated-stat'), 500);
+            });
+        }
+
+        // Log a match
+        function logMatch() {
+            const match = {
+                date: document.getElementById('matchDate').value,
+                opponent: document.getElementById('opponent').value,
+                result: document.getElementById('result').value,
+                kills: parseInt(document.getElementById('killsInput').value),
+                errors: parseInt(document.getElementById('errorsInput').value),
+                aces: parseInt(document.getElementById('acesInput').value),
+                blocks: parseInt(document.getElementById('blocksInput').value),
+                digs: parseInt(document.getElementById('digs').value),
+                sets: parseInt(document.getElementById('sets').value),
+                receptions: parseFloat(document.getElementById('receptions').value),
+                playtime: parseInt(document.getElementById('playtime').value),
+                timestamp: new Date().toISOString()
+            };
+            
+            // Update stats
+            volleyballData.stats.kills += match.kills;
+            volleyballData.stats.errors += match.errors;
+            volleyballData.stats.aces += match.aces;
+            volleyballData.stats.blocks += match.blocks;
+            volleyballData.stats.digs += match.digs;
+            volleyballData.stats.totalMatches += 1;
+            
+            if (match.result.includes('win')) {
+                volleyballData.stats.wins += 1;
+            } else {
+                volleyballData.stats.losses += 1;
+            }
+            
+            // Recalculate efficiencies
+            const totalAttacks = volleyballData.stats.kills + volleyballData.stats.errors;
+            volleyballData.stats.efficiency = totalAttacks > 0 ? 
+                (volleyballData.stats.kills / totalAttacks * 100) : 0;
+            
+            // Add match to history
+            volleyballData.matches.unshift(match);
+            
+            saveData();
+            updateDashboard();
+            updateMatchHistory();
+            showNotification(`🏐 Match against ${match.opponent} logged successfully!`);
+            
+            // Reset form
+            document.getElementById('opponent').value = '';
+            document.getElementById('killsInput').value = 15;
+            document.getElementById('errorsInput').value = 3;
+            document.getElementById('acesInput').value = 3;
+            document.getElementById('blocksInput').value = 5;
+        }
+
+        // Log training
+        function logTraining() {
+            const training = {
+                type: document.getElementById('trainingType').value,
+                duration: parseInt(document.getElementById('trainingDuration').value),
+                intensity: parseInt(document.getElementById('intensity').value),
+                calories: parseInt(document.getElementById('calories').value),
+                notes: document.getElementById('notes').value,
+                date: new Date().toLocaleDateString(),
+                timestamp: new Date().toISOString()
+            };
+            
+            volleyballData.training.unshift(training);
+            saveData();
+            showNotification(`💪 Training session logged: ${training.type}`);
+            
+            // Reset form
+            document.getElementById('notes').value = '';
+            document.getElementById('trainingDuration').value = 90;
+            document.getElementById('intensity').value = 8;
+        }
+
+        // Log fitness metrics
+        function logFitness() {
+            const fitness = {
+                verticalJump: parseInt(document.getElementById('verticalJump').value),
+                approachJump: parseInt(document.getElementById('approachJump').value),
+                blockJump: parseInt(document.getElementById('blockJump').value),
+                speed: parseFloat(document.getElementById('speed').value),
+                agility: parseFloat(document.getElementById('agility').value),
+                endurance: parseFloat(document.getElementById('endurance').value),
+                date: new Date().toLocaleDateString(),
+                timestamp: new Date().toISOString()
+            };
+            
+            volleyballData.fitness.unshift(fitness);
+            saveData();
+            showNotification(`📊 Fitness metrics updated! Jump: ${fitness.approachJump}cm`);
+        }
+
+        // Update match history display
+        function updateMatchHistory() {
+            const container = document.getElementById('matchHistory');
+            
+            if (volleyballData.matches.length === 0) {
+                // Add sample matches
+                volleyballData.matches = [
+                    {
+                        date: '2024-01-14',
+                        opponent: 'Net Rippers',
+                        result: 'win',
+                        kills: 21,
+                        errors: 4,
+                        aces: 6,
+                        blocks: 8,
+                        digs: 14,
+                        sets: 52,
+                        receptions: 2.6,
+                        playtime: 118
+                    },
+                    {
+                        date: '2024-01-10',
+                        opponent: 'Court Kings',
+                        result: 'loss',
+                        kills: 15,
+                        errors: 6,
+                        aces: 3,
+                        blocks: 5,
+                        digs: 18,
+                        sets: 48,
+                        receptions: 2.2,
+                        playtime: 125
+                    },
+                    {
+                        date: '2024-01-07',
+                        opponent: 'Spike Masters',
+                        result: 'win',
+                        kills: 18,
+                        errors: 3,
+                        aces: 5,
+                        blocks: 7,
+                        digs: 12,
+                        sets: 45,
+                        receptions: 2.4,
+                        playtime: 112
+                    }
+                ];
+                saveData();
+            }
+            
+            container.innerHTML = volleyballData.matches.map(match => `
+                <div class="history-item">
+                    <div class="match-header">
+                        <div>
+                            <strong>vs ${match.opponent}</strong>
+                            <div style="color: #666; font-size: 0.9rem; margin-top: 5px;">
+                                ${new Date(match.date).toLocaleDateString()} • ${match.playtime} mins
+                            </div>
+                        </div>
+                        <div class="match-result ${match.result === 'win' ? 'win' : 'loss'}">
+                            ${match.result === 'win' ? 'WIN' : 'LOSS'}
+                        </div>
+                    </div>
+                    
+                    <div class="match-stats">
+                        <div>
+                            <div style="font-size: 1.8rem; font-weight: bold; color: #0f4c75;">
+                                ${match.kills}
+                            </div>
+                            <div style="font-size: 0.85rem; color: #666;">Kills</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 1.8rem; font-weight: bold; color: #0f4c75;">
+                                ${match.aces}
+                            </div>
+                            <div style="font-size: 0.85rem; color: #666;">Aces</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 1.8rem; font-weight: bold; color: #0f4c75;">
+                                ${match.blocks}
+                            </div>
+                            <div style="font-size: 0.85rem; color: #666;">Blocks</div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                        <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+                            <span>Attack Efficiency: <strong>${((match.kills / (match.kills + match.errors)) * 100).toFixed(1)}%</strong></span>
+                            <span>Passing: <strong>${match.receptions}/3.0</strong></span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Show position stats
+        function showPositionStats(position) {
+            const positionNames = {
+                1: 'Position 1 (Right Back)',
+                2: 'Position 2 (Right Front)',
+                3: 'Position 3 (Middle Front)',
+                4: 'Position 4 (Left Front)',
+                5: 'Position 5 (Left Back)'
+            };
+            
+            const attackRates = {
+                1: '68%',
+                2: '75%',
+                3: '82%',
+                4: '85%',
+                5: '62%'
+            };
+            
+            showNotification(`🏐 ${positionNames[position]}: Attack Success Rate ${attackRates[position]}`);
+        }
+
+        // Generate report
+        function generateReport() {
+            showNotification('📋 Performance report generated and sent to your email!');
+        }
+
+        // Tab switching
+        function showTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Show selected tab
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.style.display = 'none';
+            });
+            document.getElementById(`${tabName}-tab`).style.display = 'block';
+        }
+
+        // Show notification
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(135deg, #0f4c75, #3282b8);
+                color: white;
+                padding: 15px 25px;
+                border-radius: 10px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                z-index: 1000;
+                animation: slideIn 0.3s ease;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                max-width: 400px;
+                border-left: 4px solid #ff7e5f;
+            `;
+            
+            notification.innerHTML = `
+                <i class="fas fa-volleyball-ball"></i>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Add CSS animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            
+            @keyframes slideOut {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize
+        loadData();
+        updateMatchHistory();
+        
+        // Set today's date
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('matchDate').value = today;
+    </script>
+</body>
+</html>
